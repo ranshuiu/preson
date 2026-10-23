@@ -1,0 +1,60 @@
+name: Build Windows desktop pet
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install test browser
+        run: npx playwright install chromium
+      - name: Test interactions
+        run: npm test
+      - name: Build Windows portable app
+        run: npm run package:win
+      - name: Check release archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (-not (Test-Path 'release/Naigua-win32-x64/Naigua.exe')) { throw 'Missing desktop executable' }
+          $hash = (Get-FileHash 'release/Naigua-Windows-x64.zip' -Algorithm SHA256).Hash.ToLower()
+          "$hash  Naigua-Windows-x64.zip" | Set-Content -Encoding utf8 release/SHA256SUMS.txt
+      - name: Retain build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Naigua-Windows-x64
+          path: |
+            release/Naigua-Windows-x64.zip
+            release/SHA256SUMS.txt
+          retention-days: 30
+      - name: Publish download
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 --json id >/dev/null 2>&1; then
+            gh release upload v1.0.0 release/Naigua-Windows-x64.zip release/SHA256SUMS.txt --clobber
+          else
+            gh release create v1.0.0 release/Naigua-Windows-x64.zip release/SHA256SUMS.txt --target "$TARGET_COMMIT" --title '奶蛙桌面宠物 v1.0.0' --notes-file RELEASE_NOTES.md
+          fi
