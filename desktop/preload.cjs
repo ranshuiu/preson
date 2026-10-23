@@ -16,4 +16,5 @@ contextBridge.exposeInMainWorld('petAPI', {
   onSettings: callback => on('pet:settings', callback),
   onCursor: callback => on('pet:cursor', callback),
   onLaugh: callback => on('pet:laugh', callback),
+  onAction: callback => on('pet:action', callback),
 });

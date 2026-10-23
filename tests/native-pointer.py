@@ -30,7 +30,9 @@ try:
     x, y = int(float(x)), int(float(y))
     move(x, y)
     time.sleep(0.18)  # Let alpha hit-testing enable or disable the native window.
-    if action == 'click':
+    if action == 'move':
+        pass
+    elif action == 'click':
         button(True)
         time.sleep(0.08)
         button(False)
@@ -43,7 +45,7 @@ try:
             time.sleep(0.05)
         button(False)
     else:
-        raise ValueError('Expected click or drag')
+        raise ValueError('Expected move, click or drag')
     time.sleep(0.15)
 finally:
     x11.XCloseDisplay(display)

@@ -1,6 +1,6 @@
 import './style.css';
-import { LaughAudio } from './audio.js';
-import { normalizeSettings, readSettings, persistSettings } from './settings.js';
+import './play.css';
+import { mountPet } from './interactions.js';
 
 const icons = {
   sound: '<path d="m11 5-6 4H2v6h3l6 4z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
@@ -19,33 +19,31 @@ const icon = name => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none
 const api = window.petAPI;
 const desktop = Boolean(api);
 document.documentElement.classList.toggle('desktop', desktop);
-let settings = readSettings();
-let state = 'idle';
-let frame = 0;
-let laughCount = 0;
-let lastLaugh = 0;
-let animationTimer;
-let blinkTimer;
-let pointer = null;
-let offset = { x: 0, y: 0 };
-const audio = new LaughAudio();
+const bottleSvg = `<svg viewBox="0 0 64 92" fill="none" aria-hidden="true"><defs><linearGradient id="bottle-glass" x1="12" y1="50" x2="52" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#e1e9d8"/><stop offset=".35" stop-color="#fffef2"/><stop offset="1" stop-color="#d3dfcc"/></linearGradient></defs><path d="M25 13V9a7 7 0 0 1 14 0v4l4 6H21z" fill="#e8d9bb" stroke="#b9af94" stroke-width="1.5"/><rect x="17" y="19" width="30" height="12" rx="5" fill="#98ad8b" stroke="#7f9670" stroke-width="1.5"/><path d="M19 31h26l5 11v38a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8V42z" fill="url(#bottle-glass)" stroke="#a7b59b" stroke-width="1.7"/><path d="M18 51q14 4 28 0v28a5 5 0 0 1-5 5H23a5 5 0 0 1-5-5z" fill="#fff9df"/><path d="M22 39v34" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M38 44h6m-6 9h6m-6 9h6m-6 9h6" stroke="#b8c4a9" stroke-width="1.5"/><path d="M27 67q5-5 10 0-5 9-10 0" fill="#b2be91" opacity=".7"/></svg>`;
 
 const petMarkup = `
   <div class="pet-slot" id="pet-slot">
-    <div class="pet-bubble" id="pet-bubble" aria-live="polite">戳我一下，笑给你看 <span>☺</span></div>
-    <button class="pet" id="pet" aria-label="奶蛙，点击捧腹大笑，按住拖动" data-frame="0" data-state="idle" draggable="false">
-      <span class="pet-sprite" aria-hidden="true"></span>
+    <div class="pet-bubble" id="pet-bubble" aria-live="polite">摸摸头，或者戳戳我的肚子 ☺</div>
+    <button class="pet" id="pet" aria-label="奶蛙，点头部摸头，连戳肚子三次笑到坐地，按住拖动" data-frame="0" data-atlas="base" data-state="idle" draggable="false">
+      <span class="pet-visual" aria-hidden="true">
+        <span class="pet-sprite"></span>
+        <svg class="tracking-eyes" viewBox="0 0 512 512"><defs><radialGradient id="eye-iris"><stop stop-color="#b8d18b"/><stop offset=".75" stop-color="#92b56e"/><stop offset="1" stop-color="#77a05e"/></radialGradient><clipPath id="eye-clip"><ellipse cx="245.8" cy="65.9" rx="18.4" ry="17.6"/></clipPath></defs><g clip-path="url(#eye-clip)"><ellipse cx="245.8" cy="65.9" rx="18.4" ry="17.6" fill="url(#eye-iris)"/><g id="eye-pupil"><ellipse cx="249" cy="67" rx="11.6" ry="12" fill="#27392c"/><ellipse cx="245.4" cy="62" rx="2.2" ry="1.5" fill="#e3f0cc" opacity=".4"/></g></g></svg>
+        <svg class="milk-moustache" viewBox="0 0 512 512"><path d="M211 97c-5-5-10-3-11 1-5-3-9 0-8 4 6 4 13 2 19 0 5 3 12 3 18 0 0-5-5-7-9-4-2-3-5-4-9-1z" fill="#fffcdf" stroke="#e7ddbe" stroke-width=".7"/><path d="M219 101q4 12 6 0" fill="#fffcdf"/></svg>
+      </span>
     </button>
+    <div class="pat-hearts" aria-hidden="true"><span>♡</span><span>♡</span><span>♡</span></div>
     <div class="laugh-letters" aria-hidden="true"><span>哈</span><span>哈</span><span>哈!</span></div>
     <div class="pet-shadow"></div>
-  </div>`;
+  </div>
+  <div class="milk-dock" id="milk-dock"><button id="milk-bottle" class="milk-bottle" aria-label="奶瓶，拖到奶蛙身上或单击喂奶" draggable="false">${bottleSvg}</button><span class="milk-dock-label">拖给我喝</span></div>
+  <div class="milk-ghost" id="milk-ghost" hidden>${bottleSvg.replaceAll('bottle-glass', 'ghost-glass')}</div>`;
 
 document.querySelector('#app').innerHTML = desktop ? `<main class="desktop-stage" id="stage">${petMarkup}</main>` : `
   <div class="site-shell">
     <header class="header">
       <a class="brand" href="./" aria-label="奶蛙首页"><img src="./favicon.svg" alt=""/><span>奶蛙<small>NAIGUA</small></span></a>
       <span class="header-caption">一只很会笑的桌面伙伴</span>
-      <div class="header-end"><span class="version">VOL. 01</span><span class="online-dot"></span><span>陪伴中</span></div>
+      <div class="header-end"><span class="version">VOL. 02</span><span class="online-dot"></span><span>陪伴中</span></div>
     </header>
     <main>
       <section class="intro">
@@ -61,7 +59,7 @@ document.querySelector('#app').innerHTML = desktop ? `<main class="desktop-stage
             ${petMarkup}
             <div class="ground-line" aria-hidden="true"></div>
           </div>
-          <div class="stage-footer"><span>${icon('move')} 按住拖动，带我换个地方</span><button class="icon-button" id="reset-position" title="重置位置" aria-label="重置奶蛙位置">${icon('reset')}</button></div>
+          <div class="stage-footer"><span>${icon('move')} 摸头 · 连戳肚子 · 拎起蹬腿</span><button class="icon-button" id="reset-position" title="重置位置" aria-label="重置奶蛙位置">${icon('reset')}</button></div>
         </div>
         <aside class="sidebar">
           <section class="identity-card">
@@ -72,6 +70,7 @@ document.querySelector('#app').innerHTML = desktop ? `<main class="desktop-stage
             <button class="laugh-button" id="laugh-button">${icon('smile')}<span>戳一下，笑一个</span>${icon('arrow')}</button>
             <div class="laugh-caption" id="laugh-caption" aria-live="polite">今天的快乐，从这一戳开始</div>
           </section>
+          <section class="care-card" aria-label="奶蛙互动"><div class="settings-title"><h3>今天也要奶乎乎</h3><span>PLAY TOGETHER</span></div><div class="care-actions"><button id="pat-button">${icon('heart')} 摸摸头</button><button id="feed-button">${icon('smile')} 喂瓶奶</button></div><div class="care-stats"><span>摸头 <b id="pat-count">0</b> 次</span><span>喝奶 <b id="milk-count">0</b> 瓶</span></div><p id="play-hint">眼睛偷偷跟着你，突然靠近会吓一跳。</p><div class="combo-guide" id="combo-guide"><span>肚子三连戳，解锁笑到坐地</span><span class="combo-dots"><i></i><i></i><i></i></span></div></section>
           <section class="settings-card" aria-label="陪伴设置">
             <div class="settings-title"><h3>陪伴，刚刚好</h3><span>MAKE IT YOURS</span></div>
             <label class="range-label" for="size"><span>奶蛙大小</span><output id="size-output">360 px</output></label>
@@ -84,215 +83,11 @@ document.querySelector('#app').innerHTML = desktop ? `<main class="desktop-stage
           <button class="desktop-card" id="desktop-help">${icon('monitor')}<span><strong>让奶蛙住进桌面</strong><small>透明悬浮 · 随时陪伴</small></span>${icon('chevron')}</button>
         </aside>
       </section>
-      <section class="little-notes"><div><span class="note-index">01</span><span><b>点一点</b><small>收获一场捧腹大笑</small></span></div><div><span class="note-index">02</span><span><b>拖一拖</b><small>哪里顺眼，就待哪里</small></span></div><div><span class="note-index">03</span><span><b>歇一歇</b><small>发会儿呆，也算正经事</small></span></div><span class="handwritten">快乐，是件小事。<span>✧</span></span></section>
+      <section class="little-notes"><div><span class="note-index">01</span><span><b>摸摸头</b><small>眯起眼睛，享受一下</small></span></div><div><span class="note-index">02</span><span><b>喂瓶奶</b><small>咕嘟咕嘟，留下奶胡子</small></span></div><div><span class="note-index">03</span><span><b>连戳肚子</b><small>三连戳，笑到坐地不起</small></span></div><span class="handwritten">快乐，是件小事。<span>✧</span></span></section>
     </main>
     <footer class="footer"><span>NAIGUA CLUB <span>© 2026</span></span><span>小小一只，陪你把日子过得软一点 ${icon('heart')}</span></footer>
   </div>
   <dialog id="desktop-dialog"><button class="dialog-close icon-button" id="dialog-close" aria-label="关闭">${icon('close')}</button><img src="./favicon.svg" alt=""/><div class="eyebrow">A HOME ON YOUR DESKTOP</div><h2>把奶蛙带回桌面</h2><p>Windows 版解压后，双击 <strong>Naigua.exe</strong> 即可陪伴。<br/>角色周围透明，按住拖动，右键打开设置。</p><div class="dialog-note">当前页面是互动预览，浏览器设置会自动保存。<br/>桌面版可在右键或托盘菜单中调整大小、声音与置顶。</div><details><summary>从源码启动</summary><pre>npm ci\nnpm start</pre><p>需要 Node.js 22.12+，首次启动会构建页面。</p></details><button id="dialog-done" class="laugh-button">知道啦 ${icon('heart')}</button></dialog>
   <div class="toast" id="toast" role="status"></div>`;
 
-const $ = selector => document.querySelector(selector);
-const pet = $('#pet');
-const slot = $('#pet-slot');
-const stage = $('#stage');
-const sprite = pet.querySelector('.pet-sprite');
-const bubble = $('#pet-bubble');
-
-function setFrame(next) {
-  frame = next;
-  pet.dataset.frame = String(next);
-  sprite.style.backgroundPosition = `${next % 3 * 50}% ${next >= 3 ? 100 : 0}%`;
-}
-
-function setState(next) {
-  state = next;
-  pet.dataset.state = next;
-  slot.dataset.state = next;
-  const laughing = ['surprise', 'laugh', 'recover'].includes(next);
-  const mood = $('#mood');
-  if (mood) {
-    mood.textContent = next === 'drag' ? '搬家中' : laughing ? '笑到打鸣' : '发呆中';
-    mood.classList.toggle('laughing', laughing);
-  }
-  const button = $('#laugh-button');
-  if (button) {
-    button.disabled = laughing;
-    button.querySelector('span').textContent = laughing ? '哈哈哈，停不下来！' : '戳一下，笑一个';
-  }
-  bubble.innerHTML = next === 'drag' ? '搬家咯～ <span>↗</span>' : next === 'surprise' ? '你、你先别戳……' : next === 'laugh' ? '哈哈哈哈哈！救命！' : next === 'recover' ? '呼……肚子都笑疼了' : '戳我一下，笑给你看 <span>☺</span>';
-}
-
-function scheduleBlink() {
-  clearTimeout(blinkTimer);
-  blinkTimer = setTimeout(() => {
-    if (state === 'idle') {
-      setFrame(1);
-      setTimeout(() => { if (state === 'idle' && frame === 1) setFrame(0); }, 160);
-    }
-    scheduleBlink();
-  }, 3500 + Math.random() * 3500);
-}
-
-function laugh() {
-  if (!['idle', 'drag'].includes(state) || pointer?.dragged) return;
-  clearInterval(animationTimer);
-  clearTimeout(blinkTimer);
-  laughCount++;
-  lastLaugh = performance.now();
-  setState('surprise');
-  setFrame(2);
-  void audio.play();
-  animationTimer = setInterval(() => {
-    const elapsed = performance.now() - lastLaugh;
-    if (elapsed < 220) return;
-    if (elapsed < 2850) {
-      if (state !== 'laugh') setState('laugh');
-      setFrame(Math.floor(elapsed / 145) % 2 ? 3 : 4);
-    } else if (elapsed < 3550) {
-      if (state !== 'recover') { setState('recover'); setFrame(5); }
-    } else {
-      clearInterval(animationTimer);
-      audio.stop();
-      setState('idle');
-      setFrame(0);
-      scheduleBlink();
-      if ($('#laugh-caption')) $('#laugh-caption').textContent = `已经一起笑了 ${laughCount} 次，快乐 +${laughCount}`;
-    }
-  }, 40);
-}
-
-function updateSettings(patch, notify = true) {
-  settings = normalizeSettings({ ...settings, ...patch });
-  persistSettings(settings);
-  audio.configure(settings);
-  document.documentElement.style.setProperty('--pet-size', `${settings.size}px`);
-  if (!desktop) {
-    $('#size').value = settings.size;
-    $('#size-output').value = `${settings.size} px`;
-    $('#volume').value = Math.round(settings.volume * 100);
-    $('#volume-output').value = `${Math.round(settings.volume * 100)}%`;
-    $('#sound-toggle').setAttribute('aria-checked', String(!settings.muted));
-    $('#pin-toggle').setAttribute('aria-checked', String(settings.alwaysOnTop));
-    $('#volume').disabled = settings.muted;
-    for (const input of [$('input#size'), $('input#volume')]) {
-      const progress = (Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100;
-      input.style.setProperty('--range-fill', `${progress}%`);
-    }
-    clampOffset();
-  }
-  if (api && notify) api.updateSettings(settings);
-}
-
-function clampOffset() {
-  const rect = stage.getBoundingClientRect();
-  const size = pet.getBoundingClientRect().width;
-  const limitX = Math.max(0, (rect.width - size * 0.65) / 2);
-  const limitY = Math.max(0, (rect.height - size * 0.9) / 2 - 10);
-  offset.x = Math.min(limitX, Math.max(-limitX, offset.x));
-  offset.y = Math.min(limitY, Math.max(-limitY, offset.y));
-  slot.style.setProperty('--offset-x', `${offset.x}px`);
-  slot.style.setProperty('--offset-y', `${offset.y}px`);
-}
-
-// Alpha-aware hit testing prevents a transparent rectangular window from blocking the desktop.
-const atlas = new Image();
-atlas.src = new URL('assets/naigua-atlas.png', document.baseURI).href;
-let pixels;
-atlas.onload = () => {
-  const canvas = document.createElement('canvas');
-  canvas.width = atlas.naturalWidth;
-  canvas.height = atlas.naturalHeight;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  context.drawImage(atlas, 0, 0);
-  pixels = { data: context.getImageData(0, 0, canvas.width, canvas.height).data, width: canvas.width, height: canvas.height };
-  document.documentElement.dataset.assets = 'ready';
-};
-atlas.onerror = () => {
-  document.documentElement.dataset.assets = 'error';
-  bubble.textContent = '素材加载失败，请重新打开奶蛙';
-};
-
-function overCharacter(x, y) {
-  const rect = sprite.getBoundingClientRect();
-  if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) return false;
-  if (!pixels) return true;
-  const cellW = pixels.width / 3;
-  const cellH = pixels.height / 2;
-  const px = Math.min(pixels.width - 1, Math.floor((x - rect.left) / rect.width * cellW + frame % 3 * cellW));
-  const py = Math.min(pixels.height - 1, Math.floor((y - rect.top) / rect.height * cellH + Math.floor(frame / 3) * cellH));
-  return pixels.data[(py * pixels.width + px) * 4 + 3] > 70;
-}
-
-pet.addEventListener('pointerdown', event => {
-  if (event.button !== 0 || !overCharacter(event.clientX, event.clientY)) return;
-  pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, screenX: event.screenX, screenY: event.screenY, origin: { ...offset }, dragged: false, previousState: state };
-  pet.setPointerCapture(event.pointerId);
-});
-pet.addEventListener('pointermove', event => {
-  if (!pointer || pointer.id !== event.pointerId) return;
-  const dx = event.clientX - pointer.x;
-  const dy = event.clientY - pointer.y;
-  if (!pointer.dragged && Math.hypot(dx, dy) > 6) {
-    pointer.dragged = true;
-    slot.classList.add('dragging');
-    if (state === 'idle') setState('drag');
-    if (desktop) api.beginDrag({ x: pointer.screenX, y: pointer.screenY });
-  }
-  if (pointer.dragged && !desktop) {
-    offset = { x: pointer.origin.x + dx, y: pointer.origin.y + dy };
-    clampOffset();
-  }
-});
-
-function endPointer(event, cancelled = false) {
-  if (!pointer || event.pointerId !== pointer.id) return;
-  const dragged = pointer.dragged;
-  pointer = null;
-  slot.classList.remove('dragging');
-  if (state === 'drag') setState('idle');
-  if (desktop) api.endDrag();
-  if (pet.hasPointerCapture(event.pointerId)) pet.releasePointerCapture(event.pointerId);
-  if (!cancelled && !dragged) laugh();
-}
-pet.addEventListener('pointerup', event => endPointer(event));
-pet.addEventListener('pointercancel', event => endPointer(event, true));
-pet.addEventListener('lostpointercapture', event => endPointer(event, true));
-pet.addEventListener('keydown', event => {
-  if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); laugh(); }
-});
-pet.addEventListener('contextmenu', event => {
-  if (!desktop) return;
-  event.preventDefault();
-  api.openMenu();
-});
-window.addEventListener('blur', () => {
-  if (pointer) endPointer({ pointerId: pointer.id }, true);
-});
-
-if (desktop) {
-  api.getSettings().then(next => updateSettings(next, false));
-  api.onSettings(next => updateSettings(next, false));
-  api.onLaugh(laugh);
-  api.onCursor(({ x, y }) => api.setIgnoreMouse(!pointer && !overCharacter(x, y)));
-} else {
-  $('#laugh-button').addEventListener('click', laugh);
-  $('#size').addEventListener('input', event => updateSettings({ size: Number(event.target.value) }));
-  $('#volume').addEventListener('input', event => updateSettings({ volume: Number(event.target.value) / 100 }));
-  $('#sound-toggle').addEventListener('click', () => updateSettings({ muted: !settings.muted }));
-  $('#pin-toggle').addEventListener('click', () => updateSettings({ alwaysOnTop: !settings.alwaysOnTop }));
-  $('#reset-position').addEventListener('click', () => {
-    offset = { x: 0, y: 0 }; clampOffset();
-    const toast = $('#toast'); toast.textContent = '奶蛙回到原位啦'; toast.classList.add('visible');
-    setTimeout(() => toast.classList.remove('visible'), 2200);
-  });
-  const dialog = $('#desktop-dialog');
-  $('#desktop-help').addEventListener('click', () => dialog.showModal());
-  $('#dialog-close').addEventListener('click', () => dialog.close());
-  $('#dialog-done').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); } });
-  new ResizeObserver(clampOffset).observe(stage);
-}
-
-updateSettings(settings, false);
-scheduleBlink();
-window.addEventListener('beforeunload', () => { audio.stop(); clearInterval(animationTimer); clearTimeout(blinkTimer); });
+mountPet({ api, desktop });

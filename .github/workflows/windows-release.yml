@@ -30,6 +30,8 @@ jobs:
         run: npm test
       - name: Build Windows portable app
         run: npm run package:win
+      - name: Smoke test the Windows desktop app
+        run: npm run test:desktop
       - name: Check release archive
         shell: pwsh
         run: |
@@ -53,8 +55,10 @@ jobs:
           TARGET_COMMIT: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if gh release view v1.0.0 --json id >/dev/null 2>&1; then
-            gh release upload v1.0.0 release/Naigua-Windows-x64.zip release/SHA256SUMS.txt --clobber
+          version="$(node -p "require('./package.json').version")"
+          tag="v$version"
+          if gh release view "$tag" --json id >/dev/null 2>&1; then
+            gh release upload "$tag" release/Naigua-Windows-x64.zip release/SHA256SUMS.txt --clobber
           else
-            gh release create v1.0.0 release/Naigua-Windows-x64.zip release/SHA256SUMS.txt --target "$TARGET_COMMIT" --title '奶蛙桌面宠物 v1.0.0' --notes-file RELEASE_NOTES.md
+            gh release create "$tag" release/Naigua-Windows-x64.zip release/SHA256SUMS.txt --target "$TARGET_COMMIT" --title "奶蛙桌面宠物 $tag" --notes-file RELEASE_NOTES.md
           fi

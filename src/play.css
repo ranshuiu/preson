@@ -1,0 +1,131 @@
+.pet-visual {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-origin: 50% 94%;
+  animation: breathe 4s ease-in-out infinite;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 5px #6a6d3710);
+}
+.pet-sprite { position: absolute; inset: 0; animation: none !important; filter: none !important; }
+.pet[data-atlas="play"] .pet-sprite { transform: scale(.92, .96); transform-origin: 50% 96%; }
+.tracking-eyes, .milk-moustache { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+[data-gaze="true"] .tracking-eyes, [data-moustache="true"] .milk-moustache { opacity: 1; }
+#eye-pupil { transition: transform 90ms ease-out; }
+[data-state="laugh"] .pet-visual { animation: belly-laugh .145s ease-in-out infinite alternate; }
+[data-state="surprise"] .pet-visual { animation: anticipate .22s ease-out both; }
+[data-state="recover"] .pet-visual { animation: recover .7s ease-out both; }
+[data-state="pat"] .pet-visual { animation: happy-sway 1.1s ease-in-out infinite alternate; }
+[data-state="startled"] .pet-visual { animation: startled-hop .15s ease-out 3; }
+[data-state="pretend"] .pet-visual { animation: none; }
+[data-state="carry"] .pet-visual { animation: dangling .32s ease-in-out infinite alternate; }
+[data-state="landing"] .pet-visual { animation: soft-landing .46s ease-out both; }
+[data-state="sit-laugh"] .pet-visual { animation: seated-laugh .175s ease-in-out infinite alternate; }
+[data-state="drink"] .pet-visual { animation: sip-milk .48s ease-in-out infinite alternate; }
+[data-state="burp"] .pet-visual { animation: burp .6s ease-out both; }
+[data-state="milk-happy"] .pet-visual { animation: happy-sway 1s ease-in-out infinite alternate; }
+[data-state="request-milk"] .pet-visual { animation: ask-milk .8s ease-in-out infinite alternate; }
+[data-state="sit-laugh"] > .laugh-letters { opacity: 1; animation: ha-pop .3s ease-in-out infinite alternate; }
+[data-state="sit-laugh"] > .laugh-letters span { font-size: 42px; top: 29%; }
+[data-state="sit-laugh"] > .laugh-letters span:nth-child(2) { top: 40%; }
+.pat-hearts { position: absolute; inset: 0; opacity: 0; pointer-events: none; color: #c99e81; }
+.pat-hearts span { position: absolute; font-size: 30px; top: 12%; left: 27%; }
+.pat-hearts span:nth-child(2) { font-size: 24px; left: 68%; top: 7%; animation-delay: -.45s; }
+.pat-hearts span:nth-child(3) { font-size: 18px; left: 62%; top: 28%; animation-delay: -.8s; }
+[data-state="pat"] > .pat-hearts { opacity: 1; }
+[data-state="pat"] > .pat-hearts span { animation: love-float 1.2s ease-out infinite; }
+[data-state="pat"] > .pet-bubble { color: #a18a6b; background: #fff9ed; border-color: #e7ddc8; }
+[data-state="carry"] > .pet-bubble { color: #9a8955; }
+.milk-near .pet-visual { filter: drop-shadow(0 0 10px #a9bb76b0); }
+
+.milk-dock {
+  position: absolute;
+  right: 26px;
+  bottom: 20px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 5px;
+  user-select: none;
+}
+.milk-bottle {
+  background: #f8faeda6;
+  border: 1px solid #d4dec4;
+  border-radius: 18px;
+  width: 60px;
+  height: 83px;
+  padding: 8px 10px;
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 4px 10px #63713f0a;
+  transition: background .2s, transform .2s, opacity .2s;
+}
+.milk-bottle svg { width: 100%; height: 100%; pointer-events: none; }
+.milk-bottle:hover { background: #fffff3; transform: rotate(5deg) translateY(-2px); }
+.milk-bottle:active { cursor: grabbing; }
+.milk-bottle:disabled { opacity: .48; cursor: default; transform: none; }
+.milk-dock-label { font-size: 9px; color: #92a07d; letter-spacing: .5px; pointer-events: none; }
+.milk-dock.offering .milk-bottle { opacity: .3; }
+.milk-ghost { position: fixed; z-index: 30; width: 43px; height: 65px; pointer-events: none; transform: translate(-50%, -70%) rotate(-20deg); filter: drop-shadow(0 4px 4px #47623a30); }
+.milk-ghost[hidden] { display: none; }
+.milk-ghost svg { width: 100%; height: 100%; }
+.care-card { border: 1px solid #e2e5d5; border-radius: 15px; background: #f7f7ea; padding: 17px 21px 14px; }
+.care-card .settings-title { margin-bottom: 12px; }
+.care-card .settings-title > span { font-size: 6px; letter-spacing: 1px; }
+.care-actions { display: flex; gap: 8px; }
+.care-actions button { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; height: 31px; background: #fffef4; border: 1px solid #dce1cd; border-radius: 7px; font-size: 10px; color: #7b8a68; }
+.care-actions button:hover { background: #edf1e0; }
+.care-actions button:disabled { opacity: .5; }
+.care-actions svg { width: 13px; height: 13px; }
+.care-stats { display: flex; gap: 18px; font-size: 9px; color: #a0a88e; margin-top: 10px; }
+.care-stats b { font-family: monospace; font-weight: 500; color: #7e8f65; }
+.care-card p { font-size: 9px; line-height: 1.8; color: #a2aa92; margin: 7px 0 9px; }
+.combo-guide { border-top: 1px solid #e5e6d5; padding-top: 9px; display: flex; align-items: center; justify-content: space-between; gap: 7px; color: #9b9e82; font-size: 8px; }
+.combo-dots { display: flex; gap: 4px; flex-shrink: 0; }
+.combo-dots i { width: 5px; height: 5px; background: #e0e3d0; border-radius: 50%; transition: background .15s, transform .15s; }
+.combo-dots i.filled { background: #bbaa65; transform: scale(1.2); }
+.combo-guide.unlocked { color: #a58e42; }
+.desktop .milk-dock { bottom: 9px; right: 5px; gap: 0; }
+.desktop .milk-bottle { width: 48px; height: 66px; padding: 7px; border-radius: 14px; background: #fffef0e6; }
+.desktop .milk-dock-label { display: none; }
+.desktop .pet-visual { filter: drop-shadow(0 5px 4px #3023001a); }
+.desktop .pet-bubble { max-width: calc(100vw - 14px); white-space: normal; width: max-content; font-size: 10px; text-align: center; }
+.desktop .pet-slot[data-state="pat"] .pet-bubble,
+.desktop .pet-slot[data-state="carry"] .pet-bubble,
+.desktop .pet-slot[data-state="startled"] .pet-bubble,
+.desktop .pet-slot[data-state="pretend"] .pet-bubble,
+.desktop .pet-slot[data-state="sit-laugh"] .pet-bubble,
+.desktop .pet-slot[data-state="drink"] .pet-bubble,
+.desktop .pet-slot[data-state="burp"] .pet-bubble,
+.desktop .pet-slot[data-state="milk-happy"] .pet-bubble,
+.desktop .pet-slot[data-state="request-milk"] .pet-bubble { opacity: 1; }
+
+@keyframes happy-sway { from { transform: rotate(-1.5deg) scaleY(.995); } to { transform: rotate(1.5deg) scaleY(1.01); } }
+@keyframes startled-hop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-9px) rotate(-2deg); } }
+@keyframes dangling { from { transform: rotate(-3deg) translateY(-5px); } to { transform: rotate(3deg) translateY(-8px); } }
+@keyframes soft-landing { 0% { transform: scale(.97, 1.03); } 40% { transform: scale(1.045, .95); } 75% { transform: rotate(1deg) scale(.99, 1.01); } 100% { transform: none; } }
+@keyframes seated-laugh { from { transform: rotate(-2deg) scale(1.015, .98); } to { transform: rotate(2deg) translateY(-3px) scale(.99, 1.015); } }
+@keyframes sip-milk { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg) scale(1.008, .997); } }
+@keyframes burp { 0%, 100% { transform: none; } 25% { transform: translateY(-5px) scaleY(1.02); } 60% { transform: scaleY(.99); } }
+@keyframes ask-milk { from { transform: rotate(-1deg); } to { transform: rotate(1deg) translateY(-2px); } }
+@keyframes love-float { from { transform: translateY(7px) scale(.6); opacity: 0; } 35% { opacity: .9; } to { transform: translateY(-18px) scale(1.2); opacity: 0; } }
+@media (max-width: 760px) {
+  .care-card { padding: 20px 17px; }
+  .sidebar .settings-card { grid-column: 1 / -1; }
+  .sidebar .settings-card .settings-title { flex-wrap: nowrap; }
+  .milk-dock { right: 15px; bottom: 14px; }
+  .milk-bottle { width: 50px; height: 70px; padding: 7px; }
+  .care-card .settings-title { flex-wrap: wrap; }
+  .care-stats { gap: 10px; font-size: 8px; }
+  .care-actions { flex-direction: column; }
+  .care-actions button { min-height: 30px; }
+  .combo-guide { align-items: start; }
+  .pet-bubble { max-width: calc(100vw - 70px); white-space: normal; text-align: center; width: max-content; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pet-visual, .pat-hearts span { animation: none !important; }
+  #eye-pupil, .milk-bottle { transition: none; }
+}

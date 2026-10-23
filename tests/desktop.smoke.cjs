@@ -20,6 +20,7 @@ async function main() {
     const page = await application.firstWindow();
     page.on('pageerror', error => errors.push(error.message));
     await page.waitForFunction(() => document.documentElement.dataset.assets === 'ready');
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal(await page.locator('html').getAttribute('class'), 'desktop');
     const windowState = await application.evaluate(async ({ BrowserWindow }) => {
       const window = BrowserWindow.getAllWindows()[0];
@@ -50,6 +51,31 @@ async function main() {
     await page.screenshot({ path: path.join(root, 'test-results', 'naigua-desktop.png'), omitBackground: true });
     console.log('PASS: full laugh and recovery in the desktop app');
 
+    await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.send('pet:action', 'pat'));
+    await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'pat');
+    await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'idle');
+    console.log('PASS: desktop menu action reaches the head-pat animation');
+
+    await page.locator('#milk-bottle').focus();
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'drink');
+    await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'milk-happy');
+    await page.screenshot({ path: path.join(root, 'test-results', 'naigua-desktop-milk.png'), omitBackground: true });
+    await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'idle');
+    assert.equal(await page.locator('#pet').getAttribute('data-milk-count'), '1');
+    assert.equal(await page.locator('#pet-slot').getAttribute('data-moustache'), 'true');
+    console.log('PASS: desktop milk bottle, drinking, burping and persistent moustache');
+
+    await page.locator('#pet').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'sit-laugh');
+    assert.equal(await page.locator('#pet').getAttribute('data-atlas'), 'play');
+    await page.screenshot({ path: path.join(root, 'test-results', 'naigua-desktop-sitting.png'), omitBackground: true });
+    await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'idle');
+    console.log('PASS: desktop three-poke seated laugh and recovery');
+
     if (process.env.NAIGUA_TEST_NATIVE_POINTER === '1') {
       const nativePointer = (action, x, y, ...rest) => execFile('python3', [path.join(__dirname, 'native-pointer.py'), action, String(x), String(y), ...rest.map(String)], { env: process.env });
       const bounds = await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getBounds());
@@ -60,7 +86,7 @@ async function main() {
       const moved = await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getBounds());
       assert.ok(Math.abs(moved.x - bounds.x + 80) < 5, `Drag x: ${moved.x - bounds.x}`);
       assert.ok(Math.abs(moved.y - bounds.y + 30) < 5, `Drag y: ${moved.y - bounds.y}`);
-      assert.equal(await page.locator('#pet').getAttribute('data-state'), 'idle');
+      await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'idle');
       console.log('PASS: real native mouse drags the desktop window without triggering laughter');
 
       const receiverId = await application.evaluate(async ({ BrowserWindow }) => {
@@ -82,8 +108,36 @@ async function main() {
       await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'laugh');
       await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'idle');
       console.log('PASS: real native mouse click triggers a complete laugh');
+
+      await nativePointer('click', moved.x + nextRect.x + nextRect.width * .48, moved.y + nextRect.y + nextRect.height * .15);
+      await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'pat');
+      await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'idle');
+      console.log('PASS: real native head click produces affection');
+
+      const bottle = await page.locator('#milk-bottle').boundingBox();
+      const bottleX = moved.x + bottle.x + bottle.width / 2;
+      const bottleY = moved.y + bottle.y + bottle.height / 2;
+      const targetX = moved.x + nextRect.x + nextRect.width * .5;
+      const targetY = moved.y + nextRect.y + nextRect.height * .45;
+      await nativePointer('drag', bottleX, bottleY, Math.round(targetX - bottleX), Math.round(targetY - bottleY));
+      await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'drink');
+      await page.waitForFunction(() => document.querySelector('#pet').dataset.state === 'idle');
+      assert.equal(await page.locator('#pet').getAttribute('data-milk-count'), '2');
+      const afterFeeding = await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getBounds());
+      assert.equal(afterFeeding.x, moved.x);
+      assert.equal(afterFeeding.y, moved.y);
+      console.log('PASS: real native milk drag feeds the pet without moving its window');
+
+      const displayWidth = await application.evaluate(({ screen }) => screen.getPrimaryDisplay().bounds.width);
+      await nativePointer('move', 1, 1);
+      const leftGaze = await page.locator('#eye-pupil').getAttribute('transform');
+      await nativePointer('move', displayWidth - 1, 1);
+      const rightGaze = await page.locator('#eye-pupil').getAttribute('transform');
+      assert.notEqual(leftGaze, rightGaze);
+      console.log('PASS: pupils follow the real OS cursor outside the desktop window');
     }
 
+    const savedMilkCount = await page.locator('#pet').getAttribute('data-milk-count');
     await page.evaluate(() => window.petAPI.updateSettings({ size: 260, muted: true, volume: 0.25, alwaysOnTop: false }));
     await page.waitForFunction(async () => (await window.petAPI.getSettings()).size === 260);
     const changed = await application.evaluate(({ BrowserWindow }) => { const window = BrowserWindow.getAllWindows()[0]; return { top: window.isAlwaysOnTop(), width: window.getBounds().width }; });
@@ -101,8 +155,16 @@ async function main() {
     assert.equal(preferences.volume, 0.25);
     assert.equal(preferences.alwaysOnTop, false);
     assert.equal(typeof preferences.position.x, 'number');
+    assert.equal(await restored.locator('#pet').getAttribute('data-milk-count'), savedMilkCount);
     console.log('PASS: desktop preferences and position survive restart');
   } finally { await application.close(); }
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+main().catch(error => {
+  console.error(error);
+  if (process.env.GITHUB_ACTIONS) {
+    const message = String(error.message).replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+    console.error(`::error title=Desktop smoke test::${message}`);
+  }
+  process.exitCode = 1;
+});

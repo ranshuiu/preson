@@ -84,9 +84,12 @@ function showPet() {
 
 function menuTemplate() {
   return [
-    { label: '奶蛙 · 桌面的一点快乐', enabled: false },
+    { label: `奶蛙 v${app.getVersion()} · 桌面的一点快乐`, enabled: false },
     { type: 'separator' },
     { label: '笑一个！', click: () => { showPet(); petWindow.webContents.send('pet:laugh'); } },
+    { label: '摸摸头', click: () => { showPet(); petWindow.webContents.send('pet:action', 'pat'); } },
+    { label: '喂一瓶奶', click: () => { showPet(); petWindow.webContents.send('pet:action', 'feed'); } },
+    { label: '三连戳 · 笑到坐地', click: () => { showPet(); petWindow.webContents.send('pet:action', 'combo'); } },
     { label: '大小', submenu: [
       { label: '小只 · 260 px', type: 'radio', checked: settings.size <= 280, click: () => applySettings({ size: 260 }) },
       { label: '刚刚好 · 360 px', type: 'radio', checked: settings.size > 280 && settings.size < 420, click: () => applySettings({ size: 360 }) },

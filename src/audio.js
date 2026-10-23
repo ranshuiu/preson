@@ -4,6 +4,8 @@ export class LaughAudio {
   gain = null;
   source = null;
   buffer = null;
+  effects = {};
+  generation = 0;
   volume = 0.45;
   muted = false;
 
@@ -13,8 +15,9 @@ export class LaughAudio {
     if (this.gain) this.gain.gain.setTargetAtTime(muted ? 0 : volume * 0.65, this.context.currentTime, 0.025);
   }
 
-  async play() {
+  async play(kind = 'laugh') {
     if (this.muted || this.volume === 0) return;
+    const generation = ++this.generation;
     try {
       if (!this.context) {
         this.context = new AudioContext();
@@ -22,11 +25,12 @@ export class LaughAudio {
         this.gain.connect(this.context.destination);
       }
       await this.context.resume();
-      this.stop();
+      if (generation !== this.generation) return;
+      this.stopSource();
       this.configure(this);
-      if (!this.buffer) this.buffer = this.makeBuffer();
+      if (!this.effects[kind]) this.effects[kind] = kind === 'laugh' ? this.makeBuffer() : this.makeEffect(kind);
       this.source = this.context.createBufferSource();
-      this.source.buffer = this.buffer;
+      this.source.buffer = this.effects[kind];
       this.source.connect(this.gain);
       this.source.start();
     } catch (error) {
@@ -35,11 +39,38 @@ export class LaughAudio {
   }
 
   stop() {
+    this.generation++;
+    this.stopSource();
+  }
+
+  stopSource() {
     if (this.source) {
       try { this.source.stop(); } catch { /* Already ended. */ }
       this.source.disconnect();
       this.source = null;
     }
+  }
+
+  makeEffect(kind) {
+    const rate = this.context.sampleRate;
+    const duration = kind === 'burp' ? 0.6 : 1.7;
+    const buffer = this.context.createBuffer(1, Math.ceil(rate * duration), rate);
+    const data = buffer.getChannelData(0);
+    let phase = 0;
+    for (let i = 0; i < data.length; i++) {
+      const t = i / rate;
+      if (kind === 'burp') {
+        const envelope = Math.sin(Math.PI * t / duration) ** 1.5;
+        phase += 2 * Math.PI * (120 - t / duration * 65 + Math.sin(t * 75) * 9) / rate;
+        data[i] = (Math.sin(phase) * 0.3 + Math.sin(phase * 2) * 0.17 + Math.sin(phase * 3) * 0.08) * envelope;
+      } else {
+        const syllable = t % 0.52;
+        const envelope = Math.max(0, 1 - syllable / 0.22) ** 3;
+        phase += 2 * Math.PI * (250 + 310 * Math.exp(-syllable * 28)) / rate;
+        data[i] = Math.sin(phase + Math.sin(phase * 0.51) * 0.8) * envelope * 0.28;
+      }
+    }
+    return buffer;
   }
 
   makeBuffer() {
