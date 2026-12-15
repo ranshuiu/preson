@@ -1,4 +1,16 @@
-# 重庆，趁热来一趟
+# 重庆 · 雨过山城
+
+[![电影画面，雨中的灯笼、落日与洪崖洞夜色](After-Rain.jpg)](https://github.com/ranshuiu/preson/raw/refs/heads/chongqing-film-30s/Chongqing-After-Rain-Codex.mp4)
+
+雨落千重檐，灯起两江间。
+
+**[下载高清版（70.5 MB）](https://github.com/ranshuiu/preson/raw/refs/heads/chongqing-film-30s/Chongqing-After-Rain-Codex.mp4)**　·　[下载轻量版（12.0 MB）](https://github.com/ranshuiu/preson/raw/refs/heads/chongqing-film-30s/Chongqing-After-Rain-Codex-small.mp4)　·　[画面与音乐来源](After-Rain-Credits.md)
+
+全片 38 秒。前 8 秒模拟 Codex 生成视频，随后是 30 秒正片。两个版本均为 1080p、每秒 30 帧，使用相同的立体声音轨。
+
+---
+
+## 重庆，趁热来一趟
 
 太阳下山，去了哪儿？一半落进火锅，一半点亮两江。
 
