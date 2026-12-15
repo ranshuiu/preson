@@ -1,6 +1,6 @@
 # 《重庆，趁热来一趟》素材表
 
-成片时长 30 秒，画幅 16∶9，分辨率 1920 × 1080，每秒 30 帧。音轨为立体声配乐和音效，无旁白。
+正片时长 30 秒，含模拟片头的版本为 38 秒，画幅 16∶9，分辨率 1920 × 1080，每秒 30 帧。音轨为立体声配乐和音效，无旁白。
 
 ## 画面
 
@@ -29,7 +29,7 @@
 
 ## 配乐与声音
 
-本片使用原创旋律和编曲，以拨弦、长笛、弦乐及打击乐为主。管弦乐器采用 [Versilian Studios Chamber Orchestra 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) 的 CC0 采样。列车、江水、切菜和煮沸声为后期配入的音效。
+本片使用原创旋律和编曲。原版以拨弦、长笛、弦乐及打击乐为主。鼓点版采用每分钟 120 拍的节奏，加入圆号、长号、小号、进行曲小鼓和合成器低音。两个版本的管弦乐器均采用 [Versilian Studios Chamber Orchestra 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) 的 CC0 采样。列车、江水、切菜和煮沸声为后期配入的音效。
 
 以下打击乐与环境音效来自 Pixabay。
 
